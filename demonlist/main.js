@@ -235,13 +235,14 @@ async function buildMain(timeMachine) {
     document.getElementById("loader").style.display = "flex";
     document.getElementById("container").style.display = "none";
     let html = `<a id='hardestinfo'>👑 - current hardest | ⭐ - former hardest</a>`;
-    if (mainlevels.length == 0)
+    if (mainlevels.length == 0) {
         await collectData(
             `https://opensheet.elk.sh/1QbdEQf6EbJJJ25ko4LnEoiStcZFyheAZoFozWy_59n4/unrated?raw=true`,
         );
-    await collectData(
-        `https://opensheet.elk.sh/1QbdEQf6EbJJJ25ko4LnEoiStcZFyheAZoFozWy_59n4/demonlist?raw=true`,
-    );
+        await collectData(
+            `https://opensheet.elk.sh/1QbdEQf6EbJJJ25ko4LnEoiStcZFyheAZoFozWy_59n4/demonlist?raw=true`,
+        );
+    }
     attemptsAll = mainlevels.map((a) => a.attempts);
     enjoymentAll = mainlevels.map((a) => a.enjoyment);
     failAll = mainlevels.map((a) => a.worstDeath);
@@ -292,17 +293,37 @@ async function buildMain(timeMachine) {
                 <div class="info">
                     <div class="levelinfo">`;
         if (tokimode) {
-            html += `<h3 class="levelname toki">${level.tokiname} tan ${level.tokicreator}${level.hardest}</h3>`;
-        } else if (tungmode) {
-            html += `<h3 class="levelname">${level.tungname} by ${level.creator} ${level.hardest}</h3>`;
-        } else {
-            html += `<h3 class="levelname">${level.name} by ${level.creator} ${level.hardest}</h3>`;
-        }
-        html += `
+            html += `
+            <div class="toprow">
+            <h3 class="levelname toki">${level.tokiname} ${level.hardest}</h3>
                     <div class="links">
                         <a href="${level.youtube}" target="_blank" class="youtubeLink"><img src="images/youtube.svg" alt="youtube"></a>
                         <a href="https://aredl.net/list/${level.id}" target="_blank" class="aredlLink"><img src="images/aredl.svg" alt="aredl"></a>
                     </div>
+                </div>`;
+            html += `<h3 class="levelcreator toki">tan ${level.tokicreator}</h3>`;
+        } else if (tungmode) {
+            html += `
+            <div class="toprow">
+            <h3 class="levelname">${level.tungname} ${level.hardest}</h3>
+                    <div class="links">
+                        <a href="${level.youtube}" target="_blank" class="youtubeLink"><img src="images/youtube.svg" alt="youtube"></a>
+                        <a href="https://aredl.net/list/${level.id}" target="_blank" class="aredlLink"><img src="images/aredl.svg" alt="aredl"></a>
+                    </div>
+                </div>`;
+            html += `<h3 class="levelcreator">by ${level.tungcreator}</h3>`;
+        } else {
+            html += `
+            <div class="toprow">
+            <h3 class="levelname">${level.name} ${level.hardest}</h3>
+                    <div class="links">
+                        <a href="${level.youtube}" target="_blank" class="youtubeLink"><img src="images/youtube.svg" alt="youtube"></a>
+                        <a href="https://aredl.net/list/${level.id}" target="_blank" class="aredlLink"><img src="images/aredl.svg" alt="aredl"></a>
+                    </div>
+                </div>`;
+            html += `<h3 class="levelcreator">by ${level.creator}</h3>`;
+        }
+        html += `
                 </div>
                     <div class="stats">
                         <div class="generalstats">
@@ -472,15 +493,15 @@ async function buildOther() {
         if (tokimode) {
             html += `
                 <a class="aredl tokiaredl">#${level.aredl} -&nbsp;</a>
-                <a class="levelname toki">${level.tokiname} tan ${level.tokicreator}</a>`;
+                <a class="levelname toki">${level.tokiname}</a>`;
         } else if (tungmode) {
             html += `
                 <a class="aredl">#${level.aredl} -&nbsp;</a>
-                <a class="levelname">${level.tungname} by ${level.creator}</a>`;
+                <a class="levelname">${level.tungname}</a>`;
         } else {
             html += `
              <a class="aredl">#${level.aredl} -&nbsp;</a>
-             <a class="levelname">${level.name} by ${level.creator}</a>`;
+             <a class="levelname">${level.name}</a>`;
         }
         html += `</div>
         <div class="otherruns">Runs: ${level.runs}</div>
@@ -500,15 +521,15 @@ async function buildOther() {
         if (tokimode) {
             html += `
              <a class="aredl tokiaredl">#${level.aredl} -&nbsp;</a>
-             <a class="levelname toki">${level.tokiname} tan ${level.tokicreator}</a>`;
+             <a class="levelname toki">${level.tokiname}</a>`;
         } else if (tungmode) {
             html += `
                 <a class="aredl">#${level.aredl} -&nbsp;</a>
-                <a class="levelname">${level.tungname} by ${level.creator}</a>`;
+                <a class="levelname">${level.tungname}</a>`;
         } else {
             html += `
              <a class="aredl">#${level.aredl} -&nbsp;</a>
-             <a class="levelname">${level.name} by ${level.creator}</a>`;
+             <a class="levelname">${level.name}</a>`;
         }
         html += `</div></div>`;
     });
@@ -520,15 +541,15 @@ async function buildOther() {
         if (tokimode) {
             html += `
              <a class="aredl tokiaredl">#${level.aredl} -&nbsp;</a>
-             <a class="levelname toki">${level.tokiname} tan ${level.tokicreator}</a>`;
+             <a class="levelname toki">${level.tokiname}</a>`;
         } else if (tungmode) {
             html += `
                 <a class="aredl">#${level.aredl} -&nbsp;</a>
-                <a class="levelname">${level.tungname} by ${level.creator}</a>`;
+                <a class="levelname">${level.tungname}</a>`;
         } else {
             html += `
              <a class="aredl">#${level.aredl} -&nbsp;</a>
-             <a class="levelname">${level.name} by ${level.creator}</a>`;
+             <a class="levelname">${level.name}</a>`;
         }
         html += `</div></div>`;
     });
@@ -733,13 +754,38 @@ function buildTop5() {
                 <div class="info">
                     <div class="levelinfo">`;
             if (tokimode) {
-                html += `<h3 class="levelname toki">${level.tokiname} tan ${level.tokicreator}${level.hardest}</h3>`;
+                html += `
+            <div class="toprow">
+            <h3 class="levelname toki">${level.tokiname} ${level.hardest}</h3>
+                    <div class="links">
+                        <a href="${level.youtube}" target="_blank" class="youtubeLink"><img src="images/youtube.svg" alt="youtube"></a>
+                        <a href="https://aredl.net/list/${level.id}" target="_blank" class="aredlLink"><img src="images/aredl.svg" alt="aredl"></a>
+                    </div>
+                </div>`;
+                html += `<h3 class="levelcreator toki">tan ${level.tokicreator}</h3>`;
             } else if (tungmode) {
-                html += `<h3 class="levelname">${level.tungname} by ${level.creator} ${level.hardest}</h3>`;
+                html += `
+            <div class="toprow">
+            <h3 class="levelname">${level.tungname} ${level.hardest}</h3>
+                    <div class="links">
+                        <a href="${level.youtube}" target="_blank" class="youtubeLink"><img src="images/youtube.svg" alt="youtube"></a>
+                        <a href="https://aredl.net/list/${level.id}" target="_blank" class="aredlLink"><img src="images/aredl.svg" alt="aredl"></a>
+                    </div>
+                </div>`;
+                html += `<h3 class="levelcreator">by ${level.tungcreator}</h3>`;
             } else {
-                html += `<h3 class="levelname">${level.name} by ${level.creator} ${level.hardest}</h3>`;
+                html += `
+            <div class="toprow">
+            <h3 class="levelname">${level.name} ${level.hardest}</h3>
+                    <div class="links">
+                        <a href="${level.youtube}" target="_blank" class="youtubeLink"><img src="images/youtube.svg" alt="youtube"></a>
+                        <a href="https://aredl.net/list/${level.id}" target="_blank" class="aredlLink"><img src="images/aredl.svg" alt="aredl"></a>
+                    </div>
+                </div>`;
+                html += `<h3 class="levelcreator">by ${level.creator}</h3>`;
             }
-            html += `</div>
+            html += `
+                </div>
                     <div class="stats">
                         <div class="generalstats">
                             <div>Attempts: ${level.attempts}</div>
@@ -785,15 +831,15 @@ function buildPacks() {
             if (tokimode) {
                 levelSection += `
                          <a class="aredl tokiaredl">#${level.aredl} -&nbsp;</a>
-                         <a class="levelname toki">${level.tokiname} tan ${level.tokicreator}</a>`;
+                         <a class="levelname toki">${level.tokiname}</a>`;
             } else if (tungmode) {
                 levelSection += `
                 <a class="aredl">#${level.aredl} -&nbsp;</a>
-                <a class="levelname">${level.tungname} by ${level.creator}</a>`;
+                <a class="levelname">${level.tungname}</a>`;
             } else {
                 levelSection += `
                          <a class="aredl">#${level.aredl} -&nbsp;</a>
-                         <a class="levelname">${level.name} by ${level.creator}</a>`;
+                         <a class="levelname">${level.name}</a>`;
             }
             levelSection += `</div></div>`;
         });

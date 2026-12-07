@@ -162,7 +162,7 @@ nav button:disabled {
 
 #mainlist .level.active,
 #top5progression .level.active {
-    height: 12rem;
+    height: 13rem;
 
     .info {
         margin-top: 1rem;
@@ -185,6 +185,10 @@ nav button:disabled {
     }
 
     .links{
+        display: flex;
+    }
+
+    .levelcreator{
         display: flex;
     }
 }
@@ -255,6 +259,18 @@ nav button:disabled {
 #top5progression .levelname {
     margin: 0;
     font-size: 1.5rem;
+}
+
+#mainlist .levelcreator,
+#top5progression .levelcreator {
+    margin: 0;
+    font-size: 1rem;
+    display: none;
+}
+
+.levelinfo{
+    flex-direction: column;
+    padding: 0;
 }
 
 .rank a,
