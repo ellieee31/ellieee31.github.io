@@ -139,6 +139,15 @@ nav button:disabled {
     border-right: 1px lightgray solid;
 }
 
+#top5progression {
+    display: none;
+    flex-direction: row;
+    width: 40rem;
+    border-left: 1px lightgray solid;
+    border-right: 1px lightgray solid;
+    overflow-y: scroll;
+}
+
 #mainlist .level,
 #top5progression .level {
     background-size: cover;
@@ -369,11 +378,6 @@ footer {
         align-items: center;
     }
 
-    #top5{
-        pointer-events: none;
-        background-color: #000000;
-    }
-
     nav {
         display: flex;
         width: 100vw;
@@ -395,9 +399,7 @@ footer {
 
     #minor,
     #mainlist,
-    #top5progression,
     #other {
-        display: flexbox;
         width: 100vw;
         align-items: center;
         justify-content: center;
@@ -409,8 +411,15 @@ footer {
     }
 
     #mainlist,
-    #top5progression {
+    #top5progression,
+    #packs {
         border: none;
+    }
+
+    #top5progression{
+        width: 100vw;
+        justify-content: normal;
+        margin-bottom: 5rem;
     }
 }
 
@@ -533,16 +542,6 @@ footer {
 
 #upcoming h4 {
     margin: .5rem;
-}
-
-#top5progression {
-    display: none;
-    flex-direction: row;
-    width: 40rem;
-    height: 90rem;
-    border-left: 1px lightgray solid;
-    border-right: 1px lightgray solid;
-    overflow-x: scroll;
 }
 
 #packs{

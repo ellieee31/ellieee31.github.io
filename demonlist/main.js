@@ -100,11 +100,12 @@ async function collectData(url) {
                             aredlData.name,
                             aredlData.creator,
                             aredlData.aredl_tier,
+                            false
                         );
                     } else {
                         unrated.forEach((level) => {
                             if (spreadsheetData.id == level.id) {
-                                levelInfo.push(level.name, level.creator, "-");
+                                levelInfo.push(level.name, level.creator, "-", true);
                             }
                         });
                     }
@@ -133,6 +134,7 @@ async function collectData(url) {
                         tungname: spreadsheetData.tungName,
                         youtube: spreadsheetData.youtube,
                         changelog: spreadsheetData.changelog,
+                        unrated: levelInfo[3]
                     });
                     levelsNames.push(levelInfo[0]);
                     time = mainlevels[i].playtimeSorting * 86400;
@@ -283,6 +285,8 @@ async function buildMain(timeMachine) {
             html += `<img class="difficulty" src="demons/ultimate.png" alt="ultimate">`;
         } else if (level.aredl <= 500) {
             html += `<img class="difficulty" src="demons/supreme.png" alt="supreme">`;
+        } else if (level.unrated) {
+            html += `<img class="difficulty" src="demons/unrated.png" alt="extreme">`;
         } else {
             html += `<img class="difficulty" src="demons/extreme.png" alt="extreme">`;
         }
@@ -292,34 +296,42 @@ async function buildMain(timeMachine) {
                 </div>
                 <div class="info">
                     <div class="levelinfo">`;
-        if (tokimode) {
-            html += `
-            <div class="toprow">
-            <h3 class="levelname toki">${level.tokiname} ${level.hardest}</h3>
+        linksDiv = ""
+        if (level.unrated) {
+            linksDiv = `
+                    <div class="links">
+                        <a href="${level.youtube}" target="_blank" class="youtubeLink"><img src="images/youtube.svg" alt="youtube"></a>
+                        <a href="https://gdbrowser.com/${level.id}" target="_blank" class="aredlLink"><img src="images/gdbrowser.svg" alt="gdbrowser"></a>
+                    </div>
+                    `
+        }
+        else {
+            linksDiv = `
                     <div class="links">
                         <a href="${level.youtube}" target="_blank" class="youtubeLink"><img src="images/youtube.svg" alt="youtube"></a>
                         <a href="https://aredl.net/list/${level.id}" target="_blank" class="aredlLink"><img src="images/aredl.svg" alt="aredl"></a>
                     </div>
+                    `
+        }
+        if (tokimode) {
+            html += `
+            <div class="toprow">
+            <h3 class="levelname toki">${level.tokiname} ${level.hardest}</h3>
+                    ${linksDiv}
                 </div>`;
             html += `<h3 class="levelcreator toki">tan ${level.tokicreator}</h3>`;
         } else if (tungmode) {
             html += `
             <div class="toprow">
             <h3 class="levelname">${level.tungname} ${level.hardest}</h3>
-                    <div class="links">
-                        <a href="${level.youtube}" target="_blank" class="youtubeLink"><img src="images/youtube.svg" alt="youtube"></a>
-                        <a href="https://aredl.net/list/${level.id}" target="_blank" class="aredlLink"><img src="images/aredl.svg" alt="aredl"></a>
-                    </div>
+                    ${linksDiv}
                 </div>`;
             html += `<h3 class="levelcreator">by ${level.tungcreator}</h3>`;
         } else {
             html += `
             <div class="toprow">
             <h3 class="levelname">${level.name} ${level.hardest}</h3>
-                    <div class="links">
-                        <a href="${level.youtube}" target="_blank" class="youtubeLink"><img src="images/youtube.svg" alt="youtube"></a>
-                        <a href="https://aredl.net/list/${level.id}" target="_blank" class="aredlLink"><img src="images/aredl.svg" alt="aredl"></a>
-                    </div>
+                    ${linksDiv}
                 </div>`;
             html += `<h3 class="levelcreator">by ${level.creator}</h3>`;
         }
@@ -376,6 +388,7 @@ async function buildMain(timeMachine) {
         .forEach((level) => {
             level.addEventListener("click", function (e) {
                 if (!e.target.matches("img")) {
+                    console.log(e.pageX)
                     if (this.classList.contains("active")) {
                         document
                             .querySelectorAll(".level")
@@ -421,10 +434,13 @@ function playtimeCalc(time) {
 }
 
 function buildMinor() {
+    totalPt = playtimeCalc(playtimeAll.reduce((total, a) => total + a, 0))
+    ratedCompletions = mainlevels.filter((level) => !level.unrated).length
+
     document.getElementById("totalstats").innerHTML = `
-                <a>extreme demons: <span class="pink">${mainlevels.length}</span></a>
+                <a>extreme demons: <span class="pink">${ratedCompletions} (+${mainlevels.length - ratedCompletions} unrated)</span></a>
                 <a>total attempts: <span class="pink">${attemptsAll.reduce((total, a) => total + a, 0)} attempts</span></a>
-                <a>total playtime: <span class="pink">${playtimeCalc(playtimeAll.reduce((total, a) => total + a, 0))}</span></a>
+                <a>total playtime: <span class="pink">${totalPt.slice(0, totalPt.indexOf("."))}</span></a>
 
                 <a>average attempts: <span class="pink">${Math.round(attemptsAll.reduce((total, a) => total + a, 0) / attemptsAll.length)} attempts</span></a>
                 <a>average enjoyment: <span class="pink">${Math.round(enjoymentAll.reduce((total, a) => total + a, 0) / enjoymentAll.length)}/100</span></a>
@@ -485,7 +501,18 @@ async function buildOther() {
         await collectData(
             `https://opensheet.elk.sh/1QbdEQf6EbJJJ25ko4LnEoiStcZFyheAZoFozWy_59n4/packs?raw=true`,
         );
-    bucketlist.sort((a, b) => (a.aredl < b.aredl ? 1 : -1));
+    let ratedArr = []
+    let unratedArr = []
+    bucketlist.forEach(el => {
+        if (el.aredl == "-") {
+            unratedArr.push(el)
+        }
+        else {
+            ratedArr.push(el)
+        }
+    })
+    ratedArr.sort((a, b) => (a.aredl < b.aredl ? 1 : -1));
+    bucketlist = ratedArr.concat(unratedArr)
     let html = "";
     inprogress.forEach((level) => {
         html += `<div class="level" style="background-image: linear-gradient(rgba(0, 0, 0, 0.25), rgba(0, 0, 0, 0.25)), url('https://levelthumbs.prevter.me/thumbnail/${level.id}')">
@@ -570,16 +597,14 @@ document.getElementById("tung").addEventListener("click", function () {
     buildPacks();
 });
 
-document
-    .getElementById("sortingoptions")
-    .addEventListener("click", function () {
-        if (document.getElementById("sorting").style.display == "flex") {
-            document.getElementById("sorting").style.display = "none";
-        } else {
-            document.getElementById("sorting").style.display = "flex";
-            document.getElementById("timemachine").style.display = "none";
-        }
-    });
+document.getElementById("sortingoptions").addEventListener("click", function () {
+    if (document.getElementById("sorting").style.display == "flex") {
+        document.getElementById("sorting").style.display = "none";
+    } else {
+        document.getElementById("sorting").style.display = "flex";
+        document.getElementById("timemachine").style.display = "none";
+    }
+});
 
 document.getElementById("time").addEventListener("click", function () {
     if (document.getElementById("timemachine").style.display == "flex") {
@@ -744,6 +769,8 @@ function buildTop5() {
                 html += `<img class="difficulty" src="demons/ultimate.png" alt="ultimate">`;
             } else if (level.aredl <= 500) {
                 html += `<img class="difficulty" src="demons/supreme.png" alt="supreme">`;
+            } else if (level.unrated) {
+                html += `<img class="difficulty" src="demons/unrated.png" alt="extreme">`;
             } else {
                 html += `<img class="difficulty" src="demons/extreme.png" alt="extreme">`;
             }
@@ -753,34 +780,42 @@ function buildTop5() {
                 </div>
                 <div class="info">
                     <div class="levelinfo">`;
-            if (tokimode) {
-                html += `
-            <div class="toprow">
-            <h3 class="levelname toki">${level.tokiname} ${level.hardest}</h3>
+            linksDiv = ""
+            if (level.unrated) {
+                linksDiv = `
+                    <div class="links">
+                        <a href="${level.youtube}" target="_blank" class="youtubeLink"><img src="images/youtube.svg" alt="youtube"></a>
+                        <a href="https://gdbrowser.com/${level.id}" target="_blank" class="aredlLink"><img src="images/gdbrowser.svg" alt="gdbrowser"></a>
+                    </div>
+                    `
+            }
+            else {
+                linksDiv = `
                     <div class="links">
                         <a href="${level.youtube}" target="_blank" class="youtubeLink"><img src="images/youtube.svg" alt="youtube"></a>
                         <a href="https://aredl.net/list/${level.id}" target="_blank" class="aredlLink"><img src="images/aredl.svg" alt="aredl"></a>
                     </div>
+                    `
+            }
+            if (tokimode) {
+                html += `
+            <div class="toprow">
+            <h3 class="levelname toki">${level.tokiname} ${level.hardest}</h3>
+                    ${linksDiv}
                 </div>`;
                 html += `<h3 class="levelcreator toki">tan ${level.tokicreator}</h3>`;
             } else if (tungmode) {
                 html += `
             <div class="toprow">
             <h3 class="levelname">${level.tungname} ${level.hardest}</h3>
-                    <div class="links">
-                        <a href="${level.youtube}" target="_blank" class="youtubeLink"><img src="images/youtube.svg" alt="youtube"></a>
-                        <a href="https://aredl.net/list/${level.id}" target="_blank" class="aredlLink"><img src="images/aredl.svg" alt="aredl"></a>
-                    </div>
+                    ${linksDiv}
                 </div>`;
                 html += `<h3 class="levelcreator">by ${level.tungcreator}</h3>`;
             } else {
                 html += `
             <div class="toprow">
             <h3 class="levelname">${level.name} ${level.hardest}</h3>
-                    <div class="links">
-                        <a href="${level.youtube}" target="_blank" class="youtubeLink"><img src="images/youtube.svg" alt="youtube"></a>
-                        <a href="https://aredl.net/list/${level.id}" target="_blank" class="aredlLink"><img src="images/aredl.svg" alt="aredl"></a>
-                    </div>
+                    ${linksDiv}
                 </div>`;
                 html += `<h3 class="levelcreator">by ${level.creator}</h3>`;
             }
